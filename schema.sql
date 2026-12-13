@@ -1,0 +1,73 @@
+CREATE DATABASE IF NOT EXISTS pasarlokal CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE pasarlokal;
+
+CREATE TABLE IF NOT EXISTS shops (
+  id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  city VARCHAR(120) NOT NULL,
+  description TEXT NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('buyer','seller','admin') NOT NULL DEFAULT 'buyer',
+  shop_id BIGINT UNSIGNED NULL UNIQUE,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  phone VARCHAR(40) NOT NULL DEFAULT '',
+  address TEXT NOT NULL,
+  CONSTRAINT fk_users_shop FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS categories (
+  name VARCHAR(80) NOT NULL PRIMARY KEY
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS products (
+  id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  name VARCHAR(180) NOT NULL,
+  category VARCHAR(80) NOT NULL,
+  price BIGINT UNSIGNED NOT NULL,
+  stock INT UNSIGNED NOT NULL DEFAULT 0,
+  shop_id BIGINT UNSIGNED NOT NULL,
+  description TEXT NOT NULL,
+  image VARCHAR(600) NOT NULL,
+  featured TINYINT(1) NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  INDEX idx_products_category (category),
+  INDEX idx_products_price (price),
+  INDEX idx_products_shop (shop_id),
+  CONSTRAINT fk_products_shop FOREIGN KEY (shop_id) REFERENCES shops(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS orders (
+  id BIGINT UNSIGNED NOT NULL PRIMARY KEY,
+  user_id BIGINT UNSIGNED NOT NULL,
+  total BIGINT UNSIGNED NOT NULL,
+  address TEXT NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  note TEXT NOT NULL,
+  payment ENUM('transfer','cod') NOT NULL,
+  status VARCHAR(40) NOT NULL,
+  created_at VARCHAR(16) NOT NULL,
+  INDEX idx_orders_user (user_id),
+  INDEX idx_orders_status (status),
+  CONSTRAINT fk_orders_user FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS order_items (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  order_id BIGINT UNSIGNED NOT NULL,
+  product_id BIGINT UNSIGNED NOT NULL,
+  product_name VARCHAR(180) NOT NULL,
+  image VARCHAR(600) NOT NULL,
+  shop_id BIGINT UNSIGNED NOT NULL,
+  shop_name VARCHAR(120) NOT NULL,
+  qty INT UNSIGNED NOT NULL,
+  unit_price BIGINT UNSIGNED NOT NULL,
+  UNIQUE KEY uq_order_product (order_id,product_id),
+  CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -1,0 +1,6 @@
+/storage/data.json
+/storage/*.tmp
+/storage/sessions/
+/.env
+/uploads/*
+!/uploads/.htaccess

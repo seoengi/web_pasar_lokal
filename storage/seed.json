@@ -1,0 +1,179 @@
+{
+    "users": [
+        {
+            "id": 1,
+            "name": "Admin PasarLokal",
+            "email": "admin@pasarlokal.test",
+            "password": "$2y$12$F9visOJEF\/GAxgehzs39n.Yi9rXSJwu3pi.1tSl5kwZhX83edEMiK",
+            "role": "admin"
+        },
+        {
+            "id": 2,
+            "name": "Pemilik Dapur Rasa",
+            "email": "seller@pasarlokal.test",
+            "password": "$2y$12$qCbHrORJuQBdVDRy5g4DFeUw0rOzmq2itEfSIhFNFAlw60QaWWJFO",
+            "role": "seller",
+            "shop_id": 1
+        },
+        {
+            "id": 3,
+            "name": "Ayu Pratama",
+            "email": "buyer@pasarlokal.test",
+            "password": "$2y$12$QMiv8w\/Sqr\/VoBsHJ00XyOlQSb\/xKb8nyCktASMYQ36\/5OMMSaxP2",
+            "role": "buyer"
+        }
+    ],
+    "shops": [
+        {
+            "id": 1,
+            "name": "Dapur Rasa",
+            "city": "Bandung",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 2,
+            "name": "Kopi Lereng",
+            "city": "Banyuwangi",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 3,
+            "name": "Anyam Lestari",
+            "city": "Yogyakarta",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 4,
+            "name": "Madu Hutan",
+            "city": "Sumbawa",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 5,
+            "name": "Ruang Senja",
+            "city": "Malang",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 6,
+            "name": "Roa Mama",
+            "city": "Manado",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 7,
+            "name": "Alami Botanika",
+            "city": "Bogor",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        },
+        {
+            "id": 8,
+            "name": "Dapur Nanas",
+            "city": "Surabaya",
+            "description": "Usaha lokal pilihan yang membuat produk dengan sepenuh hati."
+        }
+    ],
+    "products": [
+        {
+            "id": 1,
+            "name": "Keripik Pisang Cokelat",
+            "category": "Makanan",
+            "price": 28000,
+            "stock": 32,
+            "shop_id": 1,
+            "description": "Pisang pilihan yang diiris tipis, digoreng renyah, lalu dilapisi cokelat premium. Camilan rumahan dari bahan lokal tanpa pengawet.",
+            "image": "https:\/\/images.unsplash.com\/photo-1621939514649-280e2aa2f926?auto=format&fit=crop&w=900&q=85",
+            "featured": true
+        },
+        {
+            "id": 2,
+            "name": "Kopi Arabika Lereng Ijen",
+            "category": "Minuman",
+            "price": 68000,
+            "stock": 18,
+            "shop_id": 2,
+            "description": "Kopi arabika single origin dari lereng Ijen. Profil rasa cokelat, karamel, dan citrus lembut. Sangrai medium, kemasan biji utuh 200 gram.",
+            "image": "https:\/\/images.unsplash.com\/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=900&q=85",
+            "featured": true
+        },
+        {
+            "id": 3,
+            "name": "Tas Anyaman Pandan",
+            "category": "Kerajinan",
+            "price": 89000,
+            "stock": 7,
+            "shop_id": 3,
+            "description": "Tas tangan anyaman pandan buatan perajin lokal. Ringan, kuat, dan cocok menemani aktivitas sehari-hari. Ukuran 28 × 22 cm.",
+            "image": "https:\/\/images.unsplash.com\/photo-1590870841579-8f6c9b4dc29c?auto=format&fit=crop&w=900&q=85",
+            "featured": true
+        },
+        {
+            "id": 4,
+            "name": "Madu Hutan Sumbawa",
+            "category": "Makanan",
+            "price": 75000,
+            "stock": 24,
+            "shop_id": 4,
+            "description": "Madu murni dari hutan Sumbawa, dipanen secara bertanggung jawab oleh kelompok petani lokal. Isi bersih 350 ml.",
+            "image": "https:\/\/images.unsplash.com\/photo-1587049352851-8d4e89133924?auto=format&fit=crop&w=900&q=85",
+            "featured": false
+        },
+        {
+            "id": 5,
+            "name": "Lilin Aromaterapi Senja",
+            "category": "Kerajinan",
+            "price": 54000,
+            "stock": 13,
+            "shop_id": 5,
+            "description": "Lilin kedelai dengan aroma serai dan kayu manis yang menenangkan. Dituang manual dalam gelas kaca yang dapat digunakan kembali.",
+            "image": "https:\/\/images.unsplash.com\/photo-1603006905003-be475563bc59?auto=format&fit=crop&w=900&q=85",
+            "featured": true
+        },
+        {
+            "id": 6,
+            "name": "Sambal Roa Manado",
+            "category": "Makanan",
+            "price": 39000,
+            "stock": 21,
+            "shop_id": 6,
+            "description": "Sambal roa dengan ikan roa asap pilihan, dibuat segar dalam batch kecil. Pedas gurih, cocok untuk lauk dan oleh-oleh.",
+            "image": "https:\/\/images.unsplash.com\/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=900&q=85",
+            "featured": false
+        },
+        {
+            "id": 7,
+            "name": "Serum Wajah Alami",
+            "category": "Perawatan",
+            "price": 96000,
+            "stock": 9,
+            "shop_id": 7,
+            "description": "Serum wajah berbahan minyak jojoba dan ekstrak lokal. Dibuat dalam jumlah kecil, tanpa pewangi sintetis. Isi 20 ml.",
+            "image": "https:\/\/images.unsplash.com\/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85",
+            "featured": false
+        },
+        {
+            "id": 8,
+            "name": "Kue Kering Nastar Nanas",
+            "category": "Makanan",
+            "price": 58000,
+            "stock": 0,
+            "shop_id": 8,
+            "description": "Nastar lembut dengan selai nanas rumahan yang dimasak perlahan. Satu toples isi 24 buah.",
+            "image": "https:\/\/images.unsplash.com\/photo-1499636136210-6f4ee915583e?auto=format&fit=crop&w=900&q=85",
+            "featured": false
+        }
+    ],
+    "orders": [],
+    "categories": [
+        "Makanan",
+        "Minuman",
+        "Kerajinan",
+        "Perawatan"
+    ],
+    "next": {
+        "user": 4,
+        "shop": 9,
+        "product": 9,
+        "order": 1
+    }
+}
