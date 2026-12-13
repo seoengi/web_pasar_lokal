@@ -11,6 +11,7 @@
       "src": "/(?:\\.env.*|database\\.php|database_setup\\.php|schema\\.sql|router\\.php|start\\.ps1|index\\.php|README\\.md|\\.git.*|storage(?:/.*)?|uploads(?:/.*)?)",
       "status": 404
     },
+    { "src": "/", "dest": "/api/index.php" },
     { "handle": "filesystem" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ]
