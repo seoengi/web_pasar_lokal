@@ -18,7 +18,13 @@ function db(): PDO {
     if (!in_array('mysql',PDO::getAvailableDrivers(),true)) throw new RuntimeException('Driver PDO MySQL tidak aktif. Jalankan aplikasi dengan PHP XAMPP atau aktifkan pdo_mysql.');
     $c=db_config();
     $dsn='mysql:host='.$c['host'].';port='.$c['port'].';dbname='.$c['name'].';charset=utf8mb4';
-    $pdo=new PDO($dsn,$c['user'],$c['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_TIMEOUT=>5]);
+    $options=[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,PDO::ATTR_EMULATE_PREPARES=>false,PDO::ATTR_TIMEOUT=>5];
+    if(getenv('VERCEL')&&defined('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')){
+        $caPaths=[getenv('DB_SSL_CA')?:'','/etc/ssl/certs/ca-certificates.crt','/etc/ssl/cert.pem','/etc/pki/tls/certs/ca-bundle.crt','/etc/pki/tls/cert.pem'];
+        foreach($caPaths as $caPath)if($caPath&&is_file($caPath)){if(defined('PDO::MYSQL_ATTR_SSL_CA'))$options[constant('PDO::MYSQL_ATTR_SSL_CA')]=$caPath;break;}
+        $options[constant('PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT')]=true;
+    }
+    $pdo=new PDO($dsn,$c['user'],$c['password'],$options);
     return $pdo;
 }
 
