@@ -70,3 +70,25 @@ function db_mutate(callable $callback): mixed {
     catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
     finally{$pdo->query("SELECT RELEASE_LOCK('pasarlokal_state_write')");}
 }
+
+final class MySqlSessionHandler implements SessionHandlerInterface {
+    public function __construct(private PDO $pdo) {}
+    public function open(string $path,string $name): bool { return true; }
+    public function close(): bool { return true; }
+    public function read(string $id): string|false {
+        $q=$this->pdo->prepare('SELECT payload FROM app_sessions WHERE id=? AND expires_at>?');$q->execute([$id,time()]);$payload=$q->fetchColumn();return $payload===false?'':(string)$payload;
+    }
+    public function write(string $id,string $data): bool {
+        $expires=time()+max(1,(int)ini_get('session.gc_maxlifetime'));$q=$this->pdo->prepare('INSERT INTO app_sessions (id,payload,expires_at) VALUES (?,?,?) ON DUPLICATE KEY UPDATE payload=VALUES(payload),expires_at=VALUES(expires_at)');return $q->execute([$id,$data,$expires]);
+    }
+    public function destroy(string $id): bool { $q=$this->pdo->prepare('DELETE FROM app_sessions WHERE id=?');return $q->execute([$id]); }
+    public function gc(int $max_lifetime): int|false { $q=$this->pdo->prepare('DELETE FROM app_sessions WHERE expires_at<?');$q->execute([time()]);return $q->rowCount(); }
+}
+
+function db_store_uploaded_image(string $mime,string $bytes): string {
+    $id=bin2hex(random_bytes(16));$q=db()->prepare('INSERT INTO uploaded_images (id,mime_type,image_data) VALUES (?,?,?)');$q->bindValue(1,$id);$q->bindValue(2,$mime);$q->bindValue(3,$bytes,PDO::PARAM_LOB);$q->execute();return 'db-image:'.$id;
+}
+
+function db_get_uploaded_image(string $id): ?array {
+    if(!preg_match('/^[a-f0-9]{32}$/',$id))return null;$q=db()->prepare('SELECT mime_type,image_data FROM uploaded_images WHERE id=?');$q->execute([$id]);$image=$q->fetch();if(!$image)return null;$bytes=$image['image_data'];if(is_resource($bytes))$bytes=stream_get_contents($bytes);return ['mime'=>$image['mime_type'],'data'=>(string)$bytes];
+}

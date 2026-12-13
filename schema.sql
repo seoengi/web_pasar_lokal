@@ -71,3 +71,17 @@ CREATE TABLE IF NOT EXISTS order_items (
   UNIQUE KEY uq_order_product (order_id,product_id),
   CONSTRAINT fk_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS app_sessions (
+  id VARCHAR(128) NOT NULL PRIMARY KEY,
+  payload MEDIUMBLOB NOT NULL,
+  expires_at BIGINT UNSIGNED NOT NULL,
+  INDEX idx_sessions_expiry (expires_at)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS uploaded_images (
+  id CHAR(32) NOT NULL PRIMARY KEY,
+  mime_type VARCHAR(40) NOT NULL,
+  image_data MEDIUMBLOB NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;

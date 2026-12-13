@@ -14,7 +14,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Pemeriksaan index.php gagal.' }
 if ($LASTEXITCODE -ne 0) { throw 'Pemeriksaan router.php gagal.' }
 & $phpExe -l database.php
 if ($LASTEXITCODE -ne 0) { throw 'Pemeriksaan database.php gagal.' }
-& $phpExe database_setup.php
+& $phpExe database_setup.php --seed-demo
 if ($LASTEXITCODE -ne 0) { throw 'Setup database gagal. Pastikan MySQL XAMPP berjalan dan .env benar.' }
 
 & $phpExe -S 127.0.0.1:8000 router.php
