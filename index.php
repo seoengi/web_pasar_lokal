@@ -603,7 +603,7 @@ function product_card(array $p, array $d): string
                 default => 'PasarLokal'
             }) ?></title>
     <link rel="preconnect" href="https://images.unsplash.com">
-    <link rel="stylesheet" href="assets/app.css">
+    <link rel="stylesheet" href="assets/app.css?v=<?= filemtime(__DIR__ . '/assets/app.css') ?>">
 </head>
 
 <body>
@@ -1066,7 +1066,7 @@ function product_card(array $p, array $d): string
         </div>
         <div class="footer-bottom"><span>© 2026 PasarLokal. Tumbuh bersama usaha lokal.</span><span>Dengan hati, dari Indonesia <b>♥</b></span></div>
     </footer>
-    <script src="assets/app.js" defer></script>
+    <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script>
 </body>
 
 </html>
