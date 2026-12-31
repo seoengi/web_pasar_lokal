@@ -3032,8 +3032,50 @@ textarea:focus-visible {
   background: #fff;
   overflow: hidden;
 }
-.product-info .quantity-control {
-  margin-top: 12px;
+.detail-quantity label {
+  display: block;
+  width: auto;
+  margin-bottom: 5px;
+}
+.detail-stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fff;
+}
+.detail-stepper button {
+  width: 38px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: #edf5f0;
+  color: var(--green);
+  font: 600 21px/1 var(--sans);
+  cursor: pointer;
+}
+.detail-stepper button:disabled {
+  color: #a5afa9;
+  background: #f5f6f4;
+  cursor: default;
+}
+.add-form .detail-stepper input {
+  width: 46px;
+  min-height: 46px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.detail-stepper input::-webkit-inner-spin-button,
+.detail-stepper input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
 .quantity-control button {
   display: grid;

@@ -209,7 +209,7 @@ if ($method === 'POST') {
         }
         if ($action === 'add_cart') {
             $id = (int)($_POST['product_id'] ?? 0);
-            $qty = max(1, min(20, (int)($_POST['qty'] ?? 1)));
+            $qty = max(1, (int)($_POST['qty'] ?? 1));
             $p = product_by_id($data, $id);
             if (!$p || $p['stock'] < 1) {
                 flash('Produk sedang habis.', 'error');
@@ -583,8 +583,7 @@ function product_card(array $p, array $d): string
 {
     $shop = shop_by_id($d, (int)$p['shop_id']);
     $stock = $p['stock'] < 1 ? '<span class="stock out">Habis</span>' : ($p['stock'] < 6 ? '<span class="stock low">Sisa ' . $p['stock'] . '</span>' : '');
-    $quantity = (int)($_SESSION['cart'][$p['id']] ?? 0);
-    return '<article class="product-card"><a class="product-image" href="?page=product&id=' . $p['id'] . '"><img src="' . e(product_image_url($p['name'], $p['image'])) . '" alt="Foto ' . e($p['name']) . '" loading="lazy"><span class="product-category">' . e($p['category']) . '</span></a><div class="product-info"><a class="product-name" href="?page=product&id=' . $p['id'] . '">' . e($p['name']) . '</a><a class="product-shop" href="?page=shop&id=' . $p['shop_id'] . '">' . e($shop['name'] ?? 'Toko Lokal') . ' · ' . e($shop['city'] ?? 'Indonesia') . '</a><div class="product-bottom"><strong>' . rupiah($p['price']) . '</strong>' . $stock . '</div>' . quantity_control((int)$p['id'], $quantity, (int)$p['stock'], $p['name']) . '</div></article>';
+    return '<article class="product-card"><a class="product-image" href="?page=product&id=' . $p['id'] . '"><img src="' . e(product_image_url($p['name'], $p['image'])) . '" alt="Foto ' . e($p['name']) . '" loading="lazy"><span class="product-category">' . e($p['category']) . '</span></a><div class="product-info"><a class="product-name" href="?page=product&id=' . $p['id'] . '">' . e($p['name']) . '</a><a class="product-shop" href="?page=shop&id=' . $p['shop_id'] . '">' . e($shop['name'] ?? 'Toko Lokal') . ' · ' . e($shop['city'] ?? 'Indonesia') . '</a><div class="product-bottom"><strong>' . rupiah($p['price']) . '</strong>' . $stock . '</div></div></article>';
 }
 ?>
 <!doctype html>
@@ -713,7 +712,12 @@ function product_card(array $p, array $d): string
                             <h1><?= e($p['name']) ?></h1><a class="detail-shop" href="?page=shop&id=<?= $s['id'] ?>">⌖ <?= e($s['name']) ?>, <?= e($s['city']) ?> <span>↗</span></a>
                             <div class="detail-price"><?= rupiah($p['price']) ?></div>
                             <div class="stock-detail"><?= $p['stock'] > 0 ? '● Tersedia · stok ' . $p['stock'] : '○ Stok habis' ?></div>
-                            <p class="detail-description"><?= nl2br(e($p['description'])) ?></p><?php if ($p['stock'] > 0): ?><form method="post" class="add-form"><input type="hidden" name="_token" value="<?= csrf() ?>"><input type="hidden" name="action" value="add_cart"><input type="hidden" name="product_id" value="<?= $p['id'] ?>"><label>Jumlah<input name="qty" type="number" min="1" max="<?= $p['stock'] ?>" value="1"></label><button class="button">Tambah ke keranjang <span>→</span></button></form><?php endif; ?><div class="detail-promise"><span>♧</span>
+                            <p class="detail-description"><?= nl2br(e($p['description'])) ?></p><?php if ($p['stock'] > 0): ?><form method="post" class="add-form"><input type="hidden" name="_token" value="<?= csrf() ?>"><input type="hidden" name="action" value="add_cart"><input type="hidden" name="product_id" value="<?= $p['id'] ?>">
+                                <div class="detail-quantity"><label for="detail-qty">Jumlah</label><div class="detail-stepper" data-detail-stepper>
+                                    <button type="button" data-step="-1" aria-label="Kurangi jumlah" disabled>−</button>
+                                    <input id="detail-qty" name="qty" type="number" min="1" max="<?= $p['stock'] ?>" value="1" required>
+                                    <button type="button" data-step="1" aria-label="Tambah jumlah" <?= $p['stock'] <= 1 ? 'disabled' : '' ?>>+</button>
+                                </div></div><button class="button">Tambah ke keranjang <span>→</span></button></form><?php endif; ?><div class="detail-promise"><span>♧</span>
                                 <div><b>Dikirim langsung dari <?= e($s['city']) ?></b><small>Dukung usaha dan pengrajin lokal.</small></div>
                             </div>
                         </div>

@@ -1,4 +1,30 @@
 (() => {
+  document.querySelectorAll('[data-detail-stepper]').forEach((stepper) => {
+    const input = stepper.querySelector('input[name="qty"]');
+    const minus = stepper.querySelector('[data-step="-1"]');
+    const plus = stepper.querySelector('[data-step="1"]');
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const updateButtons = () => {
+      const value = Number(input.value);
+      minus.disabled = value <= min;
+      plus.disabled = value >= max;
+    };
+    const clamp = (value) => Math.min(max, Math.max(min, Math.trunc(value) || min));
+    stepper.addEventListener('click', (event) => {
+      const button = event.target.closest('[data-step]');
+      if (!button) return;
+      input.value = String(clamp(Number(input.value) + Number(button.dataset.step)));
+      updateButtons();
+    });
+    input.addEventListener('input', updateButtons);
+    input.addEventListener('change', () => {
+      input.value = String(clamp(Number(input.value)));
+      updateButtons();
+    });
+    updateButtons();
+  });
+
   let quantityPending = false;
   const quantityForms = () => [...document.querySelectorAll('[data-quantity-control]')];
   const syncQuantityButtons = () => {
