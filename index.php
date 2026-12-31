@@ -221,6 +221,35 @@ if ($method === 'POST') {
             flash('Produk ditambahkan ke keranjang.');
             go('?page=cart');
         }
+        if ($action === 'change_cart') {
+            $id = (int)($_POST['product_id'] ?? 0);
+            $delta = (int)($_POST['delta'] ?? 0);
+            $p = product_by_id($data, $id);
+            $cart = $_SESSION['cart'] ?? [];
+            if ($p && in_array($delta, [-1, 1], true)) {
+                $quantity = max(0, min((int)$p['stock'], (int)($cart[$id] ?? 0) + $delta));
+                if ($quantity > 0) $cart[$id] = $quantity;
+                else unset($cart[$id]);
+            }
+            $_SESSION['cart'] = $cart;
+            if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+                $total = 0;
+                foreach ($cart as $productId => $count) {
+                    $item = product_by_id($data, (int)$productId);
+                    if ($item) $total += (int)$item['price'] * (int)$count;
+                }
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'quantity' => (int)($cart[$id] ?? 0),
+                    'stock' => (int)($p['stock'] ?? 0),
+                    'count' => array_sum($cart),
+                    'lineTotal' => rupiah((int)($p['price'] ?? 0) * (int)($cart[$id] ?? 0)),
+                    'total' => rupiah($total),
+                ]);
+                exit;
+            }
+            go('?page=cart');
+        }
         if ($action === 'update_cart') {
             $cart = $_SESSION['cart'] ?? [];
             if (isset($_POST['remove_product'])) {
@@ -540,11 +569,22 @@ $pageCount = max(1, (int)ceil($totalFiltered / $perPage));
 $catalogParams = ['page' => 'catalog', 'q' => $q, 'category' => $category, 'sort' => $sort, 'min_price' => $minPrice, 'max_price' => $maxPrice];
 $filtered = array_slice($filtered, ($pageNum - 1) * $perPage, $perPage);
 $categories = array_values(array_unique(array_merge($data['categories'] ?? [], array_column($data['products'], 'category'))));
+function quantity_control(int $id, int $quantity, int $stock, string $name): string
+{
+    return '<form method="post" class="quantity-control" data-quantity-control data-product-id="' . $id . '" data-stock="' . $stock . '">' .
+        '<input type="hidden" name="_token" value="' . csrf() . '">' .
+        '<input type="hidden" name="action" value="change_cart">' .
+        '<input type="hidden" name="product_id" value="' . $id . '">' .
+        '<button type="submit" name="delta" value="-1" aria-label="Kurangi ' . e($name) . '"' . ($quantity <= 0 ? ' disabled' : '') . '>−</button>' .
+        '<span data-quantity aria-live="polite">' . $quantity . '</span>' .
+        '<button type="submit" name="delta" value="1" aria-label="Tambah ' . e($name) . '"' . ($quantity >= $stock ? ' disabled' : '') . '>+</button></form>';
+}
 function product_card(array $p, array $d): string
 {
     $shop = shop_by_id($d, (int)$p['shop_id']);
     $stock = $p['stock'] < 1 ? '<span class="stock out">Habis</span>' : ($p['stock'] < 6 ? '<span class="stock low">Sisa ' . $p['stock'] . '</span>' : '');
-    return '<article class="product-card"><a class="product-image" href="?page=product&id=' . $p['id'] . '"><img src="' . e(product_image_url($p['name'], $p['image'])) . '" alt="Foto ' . e($p['name']) . '" loading="lazy"><span class="product-category">' . e($p['category']) . '</span></a><div class="product-info"><a class="product-name" href="?page=product&id=' . $p['id'] . '">' . e($p['name']) . '</a><a class="product-shop" href="?page=shop&id=' . $p['shop_id'] . '">' . e($shop['name'] ?? 'Toko Lokal') . ' · ' . e($shop['city'] ?? 'Indonesia') . '</a><div class="product-bottom"><strong>' . rupiah($p['price']) . '</strong>' . $stock . '</div></div></article>';
+    $quantity = (int)($_SESSION['cart'][$p['id']] ?? 0);
+    return '<article class="product-card"><a class="product-image" href="?page=product&id=' . $p['id'] . '"><img src="' . e(product_image_url($p['name'], $p['image'])) . '" alt="Foto ' . e($p['name']) . '" loading="lazy"><span class="product-category">' . e($p['category']) . '</span></a><div class="product-info"><a class="product-name" href="?page=product&id=' . $p['id'] . '">' . e($p['name']) . '</a><a class="product-shop" href="?page=shop&id=' . $p['shop_id'] . '">' . e($shop['name'] ?? 'Toko Lokal') . ' · ' . e($shop['city'] ?? 'Indonesia') . '</a><div class="product-bottom"><strong>' . rupiah($p['price']) . '</strong>' . $stock . '</div>' . quantity_control((int)$p['id'], $quantity, (int)$p['stock'], $p['name']) . '</div></article>';
 }
 ?>
 <!doctype html>
@@ -572,9 +612,9 @@ function product_card(array $p, array $d): string
         <div class="header-inner"><a class="brand" href="?page=home"><span class="brand-mark" aria-hidden="true">p</span><span>pasar<span>lokal</span></span></a>
             <form class="search" action="" method="get"><input type="hidden" name="page" value="catalog"><span>⌕</span><input name="q" placeholder="Cari produk lokal..." value="<?= e($q) ?>" aria-label="Cari produk"><button aria-label="Cari">Cari</button></form>
             <nav class="main-nav"><a href="?page=catalog">Jelajahi</a><a href="?page=catalog&category=Makanan">Makanan</a><a href="?page=catalog&category=Kerajinan">Kerajinan</a></nav>
-            <div class="header-actions"><a class="icon-link cart-link" href="?page=cart"><span>♧</span><span>Keranjang</span><?php if ($cartCount): ?><b><?= $cartCount ?></b><?php endif; ?></a><?php if (user()): ?><a class="avatar-link" href="?page=<?= in_array(user()['role'], ['seller', 'admin'], true) ? 'dashboard' : 'account' ?>"><?= e(substr(user()['name'], 0, 1)) ?></a><?php else: ?><a class="login-link" href="?page=login">Masuk</a><a class="button small" href="?page=register">Daftar</a><?php endif; ?></div><button class="mobile-menu" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button>
+            <div class="header-actions"><a class="icon-link cart-link" href="?page=cart"><span>♧</span><span>Keranjang</span><b data-cart-count <?= $cartCount ? '' : 'hidden' ?>><?= $cartCount ?></b></a><?php if (user()): ?><a class="avatar-link" href="?page=<?= in_array(user()['role'], ['seller', 'admin'], true) ? 'dashboard' : 'account' ?>"><?= e(substr(user()['name'], 0, 1)) ?></a><?php else: ?><a class="login-link" href="?page=login">Masuk</a><a class="button small" href="?page=register">Daftar</a><?php endif; ?></div><button class="mobile-menu" aria-label="Buka menu" aria-expanded="false" aria-controls="mobile-navigation">☰</button>
         </div>
-        <div class="mobile-nav" id="mobile-navigation"><a href="?page=catalog">Jelajahi produk</a><a href="?page=cart">Keranjang (<?= $cartCount ?>)</a><a href="?page=<?= user() ? 'account' : 'login' ?>"><?= user() ? 'Akun saya' : 'Masuk / Daftar' ?></a></div>
+        <div class="mobile-nav" id="mobile-navigation"><a href="?page=catalog">Jelajahi produk</a><a href="?page=cart">Keranjang (<span data-cart-count><?= $cartCount ?></span>)</a><a href="?page=<?= user() ? 'account' : 'login' ?>"><?= user() ? 'Akun saya' : 'Masuk / Daftar' ?></a></div>
     </header>
     <main><?= notice() ?>
         <?php if ($page === 'home'): ?>
@@ -686,29 +726,28 @@ function product_card(array $p, array $d): string
                 </div><?php if (!$cart): ?><div class="empty-state"><span>♧</span>
                         <h3>Keranjangmu masih kosong</h3>
                         <p>Temukan produk lokal yang punya cerita.</p><a class="button" href="?page=catalog">Jelajahi produk</a>
-                    </div><?php else: $total = 0; ?><form method="post"><input type="hidden" name="_token" value="<?= csrf() ?>"><input type="hidden" name="action" value="update_cart">
+                    </div><?php else: $total = 0; ?>
                         <div class="cart-layout">
                             <div class="cart-items"><?php foreach ($cart as $id => $qty): $p = product_by_id($data, (int)$id);
                                                         if (!$p) continue;
                                                         $s = shop_by_id($data, (int)$p['shop_id']);
                                                         $total += $p['price'] * $qty; ?><article class="cart-item"><img src="<?= e(product_image_url($p['name'], $p['image'])) ?>" alt="Foto <?= e($p['name']) ?>">
-                                        <div class="cart-item-info"><a href="?page=product&id=<?= $p['id'] ?>"><b><?= e($p['name']) ?></b></a><small><?= e($s['name']) ?></small><strong><?= rupiah($p['price']) ?></strong></div><label class="qty-label">Jumlah<input type="number" min="0" max="<?= $p['stock'] ?>" name="qty[<?= $id ?>]" value="<?= $qty ?>"></label>
+                                        <div class="cart-item-info"><a href="?page=product&id=<?= $p['id'] ?>"><b><?= e($p['name']) ?></b></a><small><?= e($s['name']) ?> · <?= rupiah($p['price']) ?> / buah</small><strong data-line-total><?= rupiah($p['price'] * $qty) ?></strong></div>
+                                        <?= quantity_control((int)$id, (int)$qty, (int)$p['stock'], $p['name']) ?>
                                         <button type="submit" class="cart-icon-button cart-remove" form="remove-cart-<?= $id ?>" title="Buang produk" aria-label="Buang <?= e($p['name']) ?> dari keranjang">
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
                                         </button>
-                                    </article><?php endforeach; ?><button type="submit" class="cart-icon-button cart-update" title="Perbarui jumlah" aria-label="Perbarui jumlah keranjang">
-                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 19 7l1 5M4 12l1 5a7.5 7.5 0 0 0 13.4-2"/></svg>
-                                    </button><span class="cart-update-hint">Perbarui jumlah</span></div>
+                                    </article><?php endforeach; ?></div>
                             <aside class="order-summary">
                                 <h3>Ringkasan</h3>
-                                <div><span>Subtotal</span><b><?= rupiah($total) ?></b></div>
+                                <div><span>Subtotal</span><b data-cart-total><?= rupiah($total) ?></b></div>
                                 <div><span>Pengiriman</span><span>Dihitung penjual</span></div>
                                 <hr>
-                                <div class="summary-total"><span>Total sementara</span><b><?= rupiah($total) ?></b></div>
+                                <div class="summary-total"><span>Total sementara</span><b data-cart-total><?= rupiah($total) ?></b></div>
                                 <p>Biaya pengiriman dikonfirmasi penjual setelah pesanan dibuat.</p><a class="button full" href="?page=checkout">Lanjut checkout <span>→</span></a><a class="text-link centered" href="?page=catalog">Lanjut belanja</a>
                             </aside>
                         </div>
-                    </form><?php foreach ($cart as $id => $qty): ?>
+                    <?php foreach ($cart as $id => $qty): ?>
                         <form method="post" id="remove-cart-<?= (int)$id ?>">
                             <input type="hidden" name="_token" value="<?= csrf() ?>">
                             <input type="hidden" name="action" value="update_cart">
