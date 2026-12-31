@@ -125,7 +125,7 @@ function product_image_url(string $name, string $image): string
     $local = match (true) {
         str_contains($n, 'pisang coklat'), str_contains($n, 'pisang cokelat') => 'assets/products/pisang-coklat-taro.jpg',
         str_contains($n, 'kopi arabika lereng ijen') => 'assets/products/kopi-arabika-ijen.jpg',
-        str_contains($n, 'tas anyaman pandan') => 'assets/products/product-placeholder.svg',
+        str_contains($n, 'tas anyaman pandan') => 'assets/products/tas_ayam.jpg',
         str_contains($n, 'lilin aromaterapi senja') => 'assets/products/lilin-aromaterapi-senja.jpg',
         default => ''
     };
