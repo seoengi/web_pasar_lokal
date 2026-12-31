@@ -223,6 +223,13 @@ if ($method === 'POST') {
         }
         if ($action === 'update_cart') {
             $cart = $_SESSION['cart'] ?? [];
+            if (isset($_POST['remove_product'])) {
+                $removeId = (int)$_POST['remove_product'];
+                unset($cart[$removeId]);
+                $_SESSION['cart'] = $cart;
+                flash('Produk dihapus dari keranjang.');
+                go('?page=cart');
+            }
             foreach ($cart as $id => $qty) {
                 $n = (int)($_POST['qty'][$id] ?? 0);
                 if ($n <= 0) unset($cart[$id]);
@@ -686,7 +693,12 @@ function product_card(array $p, array $d): string
                                                         $s = shop_by_id($data, (int)$p['shop_id']);
                                                         $total += $p['price'] * $qty; ?><article class="cart-item"><img src="<?= e(product_image_url($p['name'], $p['image'])) ?>" alt="Foto <?= e($p['name']) ?>">
                                         <div class="cart-item-info"><a href="?page=product&id=<?= $p['id'] ?>"><b><?= e($p['name']) ?></b></a><small><?= e($s['name']) ?></small><strong><?= rupiah($p['price']) ?></strong></div><label class="qty-label">Jumlah<input type="number" min="0" max="<?= $p['stock'] ?>" name="qty[<?= $id ?>]" value="<?= $qty ?>"></label>
-                                    </article><?php endforeach; ?><button class="text-link plain">Perbarui keranjang ↻</button></div>
+                                        <button type="submit" class="cart-icon-button cart-remove" form="remove-cart-<?= $id ?>" title="Buang produk" aria-label="Buang <?= e($p['name']) ?> dari keranjang">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+                                        </button>
+                                    </article><?php endforeach; ?><button type="submit" class="cart-icon-button cart-update" title="Perbarui jumlah" aria-label="Perbarui jumlah keranjang">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9A7.5 7.5 0 0 1 19 7l1 5M4 12l1 5a7.5 7.5 0 0 0 13.4-2"/></svg>
+                                    </button><span class="cart-update-hint">Perbarui jumlah</span></div>
                             <aside class="order-summary">
                                 <h3>Ringkasan</h3>
                                 <div><span>Subtotal</span><b><?= rupiah($total) ?></b></div>
@@ -696,7 +708,13 @@ function product_card(array $p, array $d): string
                                 <p>Biaya pengiriman dikonfirmasi penjual setelah pesanan dibuat.</p><a class="button full" href="?page=checkout">Lanjut checkout <span>→</span></a><a class="text-link centered" href="?page=catalog">Lanjut belanja</a>
                             </aside>
                         </div>
-                    </form><?php endif; ?>
+                    </form><?php foreach ($cart as $id => $qty): ?>
+                        <form method="post" id="remove-cart-<?= (int)$id ?>">
+                            <input type="hidden" name="_token" value="<?= csrf() ?>">
+                            <input type="hidden" name="action" value="update_cart">
+                            <input type="hidden" name="remove_product" value="<?= (int)$id ?>">
+                        </form>
+                    <?php endforeach; endif; ?>
             </section>
         <?php elseif ($page === 'checkout'): require_role(['buyer']);
             $cart = $_SESSION['cart'] ?? [];
